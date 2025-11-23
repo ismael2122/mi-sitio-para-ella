@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Para Shir — algo hecho con calma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+  /* Fonts */
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Playfair+Display:wght@400;600;700&display=swap');
+
+  :root{
+    --bg-1: #f8f6fb; /* subtle paper */
+    --bg-2: linear-gradient(180deg,#0b1220 0%, #0f1630 60%); /* main backdrop behind wrap */
+    --card: rgba(255,255,255,0.03);
+    --accent: #f6e7ef;
+    --soft: #f2f2f6;
+    --muted: #c7cbd6;
+    --pink: #ff7aa2;
+    --rose: #ffd1dc;
+    --leaf: #b7e4c7;
+    --shadow: 0 10px 30px rgba(6,6,10,0.5);
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    background: radial-gradient(1200px 700px at 10% 10%, rgba(255,220,235,0.03), transparent 6%),
+                radial-gradient(900px 500px at 90% 90%, rgba(190,245,220,0.03), transparent 6%),
+                linear-gradient(180deg,#02040a 0%, #071225 45%, #0f1226 100%);
+    color:var(--soft);
+    font-family: 'Nunito', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .wrap{
+    max-width:980px;
+    margin:18px auto;
+    padding:16px;
+    box-sizing:border-box;
+  }
+
+  header{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .brand{ display:flex; gap:12px; align-items:center; }
+  .logo{
+    width:64px;height:64px;border-radius:14px;
+    background:linear-gradient(135deg,var(--pink),#ffd1dc);
+    box-shadow:0 8px 28px rgba(255,122,162,0.12);
+    display:grid;place-items:center;font-family:'Playfair Display',serif;color:#3b062f;
+    font-weight:700;font-size:24px;
+  }
+  h1{ margin:0;font-family:'Playfair Display',serif;font-weight:700;font-size:20px; color:var(--accent) }
+  p.lead{ margin:0;color:var(--muted);font-size:13px; }
+
+  /* top card */
+  .topCard{
+    margin-top:6px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:18px; padding:12px; box-shadow:var(--shadow);
+    position:relative; overflow:hidden;
+  }
+
+  /* control row */
+  .control-row{ display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:10px; }
+  .control-left{ display:flex; gap:10px; align-items:center; }
+  .input{
+    display:flex; gap:8px; align-items:center; background:rgba(255,255,255,0.02); padding:6px; border-radius:12px;
+  }
+  input#nameInput{
+    border:0; background:transparent; color:var(--soft); outline:none; font-size:15px; padding:8px 10px; min-width:120px;
+    font-weight:600;
+  }
+  .controls{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+
+  .btn{
+    padding:10px 14px; border-radius:12px; border:0; background:linear-gradient(90deg,var(--pink),#ff9ac2);
+    color:#3b062f; font-weight:700; cursor:pointer; box-shadow:0 10px 22px rgba(255,122,162,0.12);
+    font-size:14px;
+  }
+  .btn.secondary{
+    background:linear-gradient(90deg,#cdeffd,#b7e4c7); color:#04323a;
+  }
+  .btn.ghost{
+    background:transparent; border:1px solid rgba(255,255,255,0.06); color:var(--muted);
+  }
+
+  .hint{ color:var(--muted); font-size:13px; text-align:center; margin-top:6px; }
+
+  /* canvas area */
+  .canvas-wrap{
+    position:relative;
+    border-radius:14px;
+    overflow:hidden;
+    padding:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  }
+
+  canvas#artCanvas{
+    width:100%;
+    height:360px;
+    border-radius:12px;
+    display:block;
+    touch-action:none;
+    background: linear-gradient(180deg, rgba(10,12,20,0.18), rgba(6,10,20,0.36));
+  }
+
+  /* perfect SVG heart (hidden toggle) */
+  .svg-heart{
+    position:absolute;
+    left:50%;
+    top:46%;
+    transform:translate(-50%,-50%) scale(1);
+    width:220px; height:220px;
+    pointer-events:none; opacity:0.06;
+    filter: drop-shadow(0 6px 24px rgba(0,0,0,0.4));
+  }
+
+  .overlay-center {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    pointer-events:none;
+  }
+
+  /* controls area under canvas */
+  .action-row{ display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap; }
+
+  /* sections */
+  .sections{ display:grid; grid-template-columns:1fr; gap:14px; margin-top:18px; }
+
+  .book{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px; padding:12px; box-shadow:var(--shadow); }
+  .title{ font-family:'Playfair Display', serif; font-size:17px; margin:0; color:var(--accent); }
+  .desc{ color:var(--muted); font-size:13px; margin-top:6px; }
+
+  .cards{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .card{ flex:1 1 calc(33% - 10px); min-width:160px; max-width:300px; padding:12px; border-radius:12px; background:rgba(255,255,255,0.015); cursor:pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.35); transition: transform .22s ease; }
+  .card:hover{ transform:translateY(-6px); }
+  .card h3{ margin:0; font-family:'Playfair Display',serif; color:var(--accent); }
+  .card p{ margin:8px 0 0 0; color:var(--muted); font-size:13px; line-height:1.35; }
+
+  /* poem list */
+  .poem-list{ display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); margin-top:12px; }
+
+  /* modal: DARK SOLID BACKGROUND (no transparency as requested) */
+  .modal-backdrop{
+    position:fixed; inset:0; background:#05060a; display:none; align-items:center; justify-content:center;
+    z-index:9999; padding:20px; overflow:auto;
+  }
+  .modal{
+    max-width:720px; width:100%; background:linear-gradient(180deg,#071025,#081827); border-radius:14px; padding:20px; box-shadow:0 16px 40px rgba(0,0,0,0.6);
+    color:var(--soft); border:1px solid rgba(255,255,255,0.02);
+  }
+  .modal .close{ float:right; background:transparent; border:0; font-weight:700; cursor:pointer; color:var(--muted); font-size:18px; }
+  .poem-box{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:14px; border-radius:10px; margin-top:12px; color:var(--soft); line-height:1.6;}
+  .poem-box p{ margin:0; white-space:pre-wrap; }
+
+  /* signature */
+  .signature{ text-align:center; margin-top:8px; color:var(--muted); font-size:13px; }
+
+  /* responsive tweaks */
+  @media (max-width:820px){
+    .logo{ width:56px; height:56px; font-size:20px; }
+    canvas#artCanvas{ height:320px; }
+    .svg-heart{ width:180px; height:180px; }
+    .card{ flex:1 1 100%; max-width:100%; }
+  }
+  @media (max-width:480px){
+    .wrap{ padding:12px; }
+    canvas#artCanvas{ height:300px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>Para Shir</h1>
+        <p class="lead">Hecho con calma y cariño — explora sin prisa.</p>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <p class="lead">Detalles que florecen</p>
+    </div>
+  </header>
+
+  <!-- TOP CARD -->
+  <section class="topCard" aria-label="Generador">
+    <div class="control-row">
+      <div class="control-left">
+        <div class="input" aria-hidden="false">
+          <label for="nameInput" style="font-size:13px;color:var(--muted);padding-left:6px;">Nombre</label>
+          <input id="nameInput" type="text" value="Shir" inputmode="text" aria-label="Nombre para generar" />
+        </div>
+        <div style="margin-left:6px;color:var(--muted);font-size:13px;">(Por defecto: Shir)</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="btnFormHeart">Generar corazón</button>
+        <button class="btn secondary" id="btnLindaaa">Lindaaaa</button>
+        <button class="btn ghost" id="btnWrite">Escribir con corazones</button>
+        <button class="btn ghost" id="btnExplode">Explosión → formar nombre</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrap" role="img" aria-label="Lienzo interactivo con corazón">
+      <!-- Perfect SVG heart as reference / overlay (subtle) -->
+      <svg class="svg-heart" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="heartGrad" x1="0" x2="1">
+            <stop offset="0" stop-color="#ffd1dc"/>
+            <stop offset="1" stop-color="#ff9ac2"/>
+          </linearGradient>
+        </defs>
+        <path d="M50 84s-34-18.7-34-36.6S31 18 50 32c19-14 34 11.4 34 15.4S50 84 50 84z" fill="url(#heartGrad)"/>
+      </svg>
+
+      <!-- canvas for drawing particles & sampled letters -->
+      <canvas id="artCanvas" width="800" height="500"></canvas>
+
+      <!-- overlay center (optional text flash) -->
+      <div class="overlay-center" id="overlayCenter" aria-hidden="true"></div>
+
+    </div>
+
+    <div class="hint">Toca el lienzo o usa los botones. Cada 10 segundos generará automáticamente el nombre con corazones.</div>
+  </section>
+
+  <!-- content sections -->
+  <div class="sections">
+
+    <section class="book">
+      <div>
+        <h2 class="title">Tres cosas que guardo para ti</h2>
+        <p class="desc">Tres pequeñas páginas, como un libro humilde: palabras sinceras, ninguna exageración. Toca cada tarjeta para leer.</p>
+      </div>
+
+      <div class="cards">
+        <div class="card" data-card="1"><h3>Algo que me encanta de ti</h3><p>Hay maneras en que tu silencio es música; maneras en que tus gestos, sin querer, me arreglan un día entero. Toca para abrir.</p></div>
+        <div class="card" data-card="2"><h3>Algo que admiro</h3><p>Admiro cómo caminas por la vida con calma, sin prisa por demostrar; con esa calma te creas un mundo suave alrededor.</p></div>
+        <div class="card" data-card="3"><h3>Algo que quiero que sepas</h3><p>No busco promesas enormes. Solo que sepas que desde que apareciste, hay una luz distinta en las pequeñas cosas de cada día.</p></div>
+      </div>
+    </section>
+
+    <section class="book">
+      <h2 class="title">Detalles que me llegan</h2>
+      <p class="desc">Palabras cortas, sinceras. Cada apartado guarda una nota que quiero que leas con calma.</p>
+      <div style="margin-top:12px;">
+        <div style="background:rgba(255,255,255,0.02); padding:12px; border-radius:10px; margin-bottom:8px;">
+          <strong>Sobre tus ojos</strong>
+          <p style="color:var(--muted); margin:8px 0 0 0;">Tus ojos no gritan; cuentan historias en voz baja. Son refugio, atajo, principio de una sonrisa que cambia todo. Me gusta cómo miras con calma, como si tu mirada ordenara las cosas. Cada vez que te miro, hay un instante que se vuelve cierto y bueno.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.02); padding:12px; border-radius:10px;">
+          <strong>Sobre tu sonrisa</strong>
+          <p style="color:var(--muted); margin:8px 0 0 0;">Tu sonrisa tiene la honestidad de una tarde tranquila. No necesita brillo estridente; basta con aparecer y ya ilumina alguna esquina de mi día. Esa sonrisa convierte lo común en algo cercano y bello.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="book">
+      <h2 class="title">Poemas que hice para ti</h2>
+      <p class="desc">Pequeñas constelaciones de palabras. Toca cualquiera para leer en un cuadrito.</p>
+      <div class="poem-list">
+        <div class="card poemCard" data-poem="1"><h3>Pequeña constelación</h3><p>Un poema que mira las estrellas donde dijo tu nombre...</p></div>
+        <div class="card poemCard" data-poem="2"><h3>La forma exacta del aire</h3><p>Palabras que intentan nombrar lo que acomoda mis pensamientos.</p></div>
+        <div class="card poemCard" data-poem="3"><h3>Entre tus silencios</h3><p>Sobre cómo el silencio puede ser una promesa.</p></div>
+        <div class="card poemCard" data-poem="4"><h3>Ojalá te quedes</h3><p>Petición pequeña, sincera, sin ruido.</p></div>
+        <div class="card poemCard" data-poem="5"><h3>Lugar favorito</h3><p>Mi lugar favorito: donde estás tú.</p></div>
+        <div class="card poemCard" data-poem="6"><h3>Bendita casualidad</h3><p>Sobre las sorpresas que cambian todo.</p></div>
+        <div class="card poemCard" data-poem="7"><h3>Lo que no digo</h3><p>Cuando el silencio guarda lo más íntimo.</p></div>
+        <div class="card poemCard" data-poem="8"><h3>Te pienso a la distancia justa</h3><p>Sobre la ternura que guarda la espera sensata.</p></div>
+        <div class="card poemCard" data-poem="9"><h3>Cuando el día termina</h3><p>La calma que trae pensar en alguien que mejora todo.</p></div>
+        <div class="card poemCard" data-poem="10"><h3>El milagro mínimo</h3><p>Pequeños milagros que caben en un suspiro.</p></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="signature">Tómatelo con calma. Lee a tu ritmo. — Con cariño.</div>
+
+</div>
+
+<!-- Modal (solid dark background) -->
+<div id="modal" class="modal-backdrop" role="dialog" aria-hidden="true">
+  <div class="modal" role="document">
+    <button class="close" id="closeModal">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Interactividad y generación gráfica
+   - canvas particle engine
+   - sampled text -> hearts (letters clear)
+   - parametric heart + SVG overlay
+   - write animation, explosion animation
+   - modals with solid dark background
+   ========================================================= */
+
+(() => {
+  // DOM
+  const canvas = document.getElementById('artCanvas');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const nameInput = document.getElementById('nameInput');
+  const btnFormHeart = document.getElementById('btnFormHeart');
+  const btnLindaaa = document.getElementById('btnLindaaa');
+  const btnWrite = document.getElementById('btnWrite');
+  const btnExplode = document.getElementById('btnExplode');
+  const overlayCenter = document.getElementById('overlayCenter');
+  const particleLayer = document.querySelector('.canvas-wrap');
+
+  // modal
+  const modal = document.getElementById('modal');
+  const modalContent = document.getElementById('modalContent');
+  const closeModal = document.getElementById('closeModal');
+
+  // offscreen canvas for text sampling (to ensure letters form clearly)
+  const off = document.createElement('canvas');
+  const offCtx = off.getContext('2d');
+
+  // devicePixelRatio aware sizing
+  function resizeAll(){
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    off.width = Math.max(320, Math.floor(rect.width * 0.85));
+    off.height = Math.max(160, Math.floor(rect.height * 0.5));
+    drawBackground();
+  }
+  window.addEventListener('resize', resizeAll);
+  resizeAll();
+
+  // background draw (soft floral vignette)
+  function drawBackground(){
+    const w = canvas.width / (window.devicePixelRatio || 1);
+    const h = canvas.height / (window.devicePixelRatio || 1);
+    ctx.clearRect(0,0,w,h);
+
+    // soft gradient
+    const g = ctx.createLinearGradient(0,0,0,h);
+    g.addColorStop(0, 'rgba(10,12,20,0.16)');
+    g.addColorStop(1, 'rgba(6,10,20,0.42)');
+    ctx.fillStyle = g;
+    roundRect(ctx,0,0,w,h,14);
+    ctx.fill();
+
+    // subtle floral overlay (very light)
+    ctx.save();
+    ctx.globalAlpha = 0.04;
+    for(let i=0;i<6;i++){
+      ctx.beginPath();
+      const rx = Math.random()*w;
+      const ry = Math.random()*h;
+      ctx.ellipse(rx, ry, 80 + Math.random()*80, 40 + Math.random()*30, Math.random()*Math.PI, 0, Math.PI*2);
+      ctx.fillStyle = (i%2===0)?'rgba(255,220,235,0.25)':'rgba(200,245,220,0.25)';
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function roundRect(c,x,y,w,h,r){
+    c.beginPath();
+    c.moveTo(x+r,y);
+    c.arcTo(x+w,y,x+w,y+h,r);
+    c.arcTo(x+w,y+h,x,y+h,r);
+    c.arcTo(x,y+h,x,y,r);
+    c.arcTo(x,y,x+w,y,r);
+    c.closePath();
+  }
+
+  /* -------------------------
+     Particle system
+  -------------------------*/
+  class Particle {
+    constructor(x,y, opts = {}){
+      this.x = x; this.y = y;
+      this.tx = opts.tx ?? x; this.ty = opts.ty ?? y;
+      this.vx = 0; this.vy = 0;
+      this.size = opts.size ?? 10;
+      this.delay = opts.delay ?? 0;
+      this.opacity = 0;
+      this.char = opts.char ?? '';
+      this.type = opts.type ?? 'heart'; // 'heart' or 'char'
+      this.color = opts.color ?? 'rgba(255,240,245,0.98)';
+      this.tt = 0;
+    }
+    update(dt){
+      if(this.delay>0){ this.delay -= dt; return; }
+      this.tt += dt;
+      // easing to target
+      this.x += (this.tx - this.x) * Math.min(0.16, 0.05 + dt*0.002);
+      this.y += (this.ty - this.y) * Math.min(0.16, 0.05 + dt*0.002);
+      // fade in
+      this.opacity = Math.min(1, this.opacity + dt*0.007 + 0.02);
+    }
+    draw(ctx){
+      if(this.delay>0) return;
+      ctx.save();
+      ctx.globalAlpha = this.opacity;
+      if(this.type === 'char'){
+        ctx.font = `${this.size}px "Nunito", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = this.color;
+        ctx.fillText(this.char, this.x, this.y);
+      } else {
+        // draw small heart
+        drawSmallHeart(ctx, this.x, this.y, this.size/14, this.color);
+      }
+      ctx.restore();
+    }
+  }
+
+  // helper: draw small heart using path (keeps shape consistent)
+  function drawSmallHeart(ctx, cx, cy, scale=1, fill='rgba(255,110,150,0.95)'){
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.beginPath();
+    // a symmetric heart path around origin
+    ctx.moveTo(0,-12);
+    ctx.bezierCurveTo(-12,-28, -34,-6, 0,14);
+    ctx.bezierCurveTo(34,-6, 12,-28, 0,-12);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // global particles array
+  let particles = [];
+  let lastTime = performance.now();
+  function loop(){
+    const now = performance.now();
+    const dt = Math.min(32, now - lastTime);
+    lastTime = now;
+
+    drawBackground();
+
+    for(const p of particles) p.update(dt);
+    for(const p of particles) p.draw(ctx);
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* -------------------------
+     TEXT SAMPLING -> HEARTS
+     - Draw the name large in offscreen canvas
+     - Sample pixels, create heart particles at mapped coords
+     - Use a sampling step tuned to produce clear letters
+  -------------------------*/
+  function sampleNameToHearts(name){
+    if(!name || !name.trim()) name = 'Shir';
+    name = name.trim();
+
+    // draw name in offscreen canvas centered
+    const w = off.width;
+    const h = off.height;
+    offCtx.clearRect(0,0,w,h);
+    // background transparent
+    offCtx.fillStyle = 'rgba(0,0,0,0)';
+    offCtx.fillRect(0,0,w,h);
+
+    // choose font size to fill width
+    // we will attempt different sizes to fit
+    let fontSize = Math.floor(h * 0.6);
+    offCtx.font = `700 ${fontSize}px "Playfair Display", serif`;
+    // reduce until fits
+    while(offCtx.measureText(name).width > w * 0.92 && fontSize > 24){
+      fontSize = Math.floor(fontSize * 0.92);
+      offCtx.font = `700 ${fontSize}px "Playfair Display", serif`;
+    }
+
+    offCtx.textAlign = 'center';
+    offCtx.textBaseline = 'middle';
+    offCtx.fillStyle = '#ffffff';
+    offCtx.fillText(name, w/2, h/2);
+
+    // get image data
+    const img = offCtx.getImageData(0,0,w,h).data;
+
+    // sampling step: depends on width; smaller step -> more detail but heavier
+    const step = Math.max(4, Math.floor(Math.min(w,h) / 100)); // tuned
+    const coords = [];
+    for(let y=0; y<h; y += step){
+      for(let x=0; x<w; x += step){
+        const idx = (y * w + x) * 4;
+        const alpha = img[idx + 3];
+        if(alpha > 60){
+          coords.push({x,y});
+        }
+      }
+    }
+
+    // map to canvas coordinates
+    const canvasW = canvas.width / (window.devicePixelRatio || 1);
+    const canvasH = canvas.height / (window.devicePixelRatio || 1);
+    const offsetX = (canvasW - w)/2;
+    const offsetY = (canvasH - h)/2;
+
+    // create particles from coords with limit
+    const max = 1400; // safety limit
+    const sampled = coords.length > max ? coords.filter((_,i)=> i % Math.ceil(coords.length/max) === 0) : coords;
+    // reset particles to avoid clutter
+    particles = [];
+    spawnFloatingBackgroundHearts(26);
+
+    sampled.forEach((pt, i) => {
+      const targetX = offsetX + pt.x + (Math.random()-0.5) * 2;
+      const targetY = offsetY + pt.y + (Math.random()-0.5) * 2;
+      // start slightly below/in random place
+      const startX = targetX + (Math.random()-0.5) * 120;
+      const startY = targetY + 80 + Math.random() * 120;
+      const size = 8 + Math.random()*10;
+      const delay = i * 6 + Math.random()*180;
+      const color = `rgba(255,${190 + Math.floor(Math.random()*40)},${190 + Math.floor(Math.random()*20)},0.96)`;
+      particles.push(new Particle(startX, startY, { tx: targetX, ty: targetY, size, delay, type:'heart', color }));
+    });
+
+    // center flash
+    setTimeout(()=> flashCenterText(name), 800);
+  }
+
+  // smaller "lindaaaa" floating letters
+  function generateFloatingName(name){
+    if(!name || !name.trim()) name = 'Shir';
+    name = name.trim();
+    particles = [];
+    spawnFloatingBackgroundHearts(22);
+    const canvasW = canvas.width / (window.devicePixelRatio || 1);
+    const canvasH = canvas.height / (window.devicePixelRatio || 1);
+    const letters = name.split('');
+    const total = Math.max(40, letters.length * 12);
+    for(let i=0;i<total;i++){
+      const ch = letters[i % letters.length];
+      const startX = canvasW/2 + (Math.random()-0.5) * 280;
+      const startY = canvasH/2 + (Math.random()-0.5) * 260 + Math.random()*100;
+      const tx = canvasW/2 + (Math.random()-0.5) * 120;
+      const ty = canvasH/2 + (Math.random()-0.5) * 70;
+      const size = 10 + Math.floor(Math.random()*10);
+      const delay = Math.random()*400;
+      particles.push(new Particle(startX, startY, { tx, ty, size, delay, type:'char', char:ch, color:'rgba(255,245,250,0.98)' }));
+    }
+    setTimeout(()=> flashCenterText(name), 700);
+  }
+
+  // writing animation: letters appear sequentially composed by small hearts
+  function writeNameWithHearts(name){
+    if(!name || !name.trim()) name = 'Shir';
+    name = name.trim();
+    // We'll create particles letter by letter by sampling each letter on offscreen (single-letter canvas)
+    particles = [];
+    spawnFloatingBackgroundHearts(20);
+    const canvasW = canvas.width / (window.devicePixelRatio || 1);
+    const canvasH = canvas.height / (window.devicePixelRatio || 1);
+
+    // compute target positions for each letter using measureText on off canvas
+    const spacingCanvas = document.createElement('canvas');
+    const sc = spacingCanvas.getContext('2d');
+    const w = Math.max(300, Math.floor(canvasW * 0.7));
+    const h = Math.max(120, Math.floor(canvasH * 0.28));
+    spacingCanvas.width = w; spacingCanvas.height = h;
+    let fontSize = Math.floor(h * 0.6);
+    sc.font = `700 ${fontSize}px "Playfair Display", serif`;
+    while(sc.measureText(name).width > w * 0.95 && fontSize > 24){
+      fontSize = Math.floor(fontSize * 0.92);
+      sc.font = `700 ${fontSize}px "Playfair Display", serif`;
+    }
+    sc.textAlign = 'center'; sc.textBaseline = 'middle';
+    // calculate positions by drawing entire name and splitting - simpler: measure char positions
+    const totalWidth = sc.measureText(name).width;
+    let startX = (canvasW - totalWidth)/2;
+
+    // We'll draw each letter on off canvas and sample
+    let cursor = 0;
+    const letterTargets = [];
+    for(let i=0;i<name.length;i++){
+      const ch = name[i];
+      // measure char width
+      const metrics = sc.measureText(name.substring(0,i+1));
+      const xForChar = (canvasW/2 - totalWidth/2) + metrics.width - (sc.measureText(ch).width / 2);
+      // For each char draw on off, sample pixels and push targets
+      off.width = Math.max(200, Math.floor(sc.measureText(ch).width * 1.2));
+      off.height = h;
+      offCtx.clearRect(0,0,off.width,off.height);
+      offCtx.font = sc.font;
+      offCtx.textAlign = 'center'; offCtx.textBaseline='middle';
+      offCtx.fillStyle = '#fff';
+      offCtx.fillText(ch, off.width/2, off.height/2);
+
+      const step = Math.max(3, Math.floor(Math.min(off.width, off.height) / 40));
+      const data = offCtx.getImageData(0,0,off.width,off.height).data;
+      const coords = [];
+      for(let yy=0; yy<off.height; yy += step){
+        for(let xx=0; xx<off.width; xx += step){
+          const idx = (yy * off.width + xx) * 4;
+          if(data[idx+3] > 80) coords.push({x: xx, y: yy});
+        }
+      }
+      // map char coords into canvas space anchored at xForChar
+      const offsetX = xForChar - off.width/2;
+      const offsetY = (canvasH - off.height)/2;
+      const limit = 220; // safety
+      const sampled = coords.length>limit ? coords.filter((_,ii)=> ii % Math.ceil(coords.length/limit) === 0): coords;
+      sampled.forEach((pt, j) => {
+        const tx = offsetX + pt.x + (Math.random()-0.5)*2;
+        const ty = offsetY + pt.y + (Math.random()-0.5)*2;
+        const sx = tx + (Math.random()-0.5)*40;
+        const sy = ty + 120 + Math.random()*80;
+        const delay = i*180 + j*6 + Math.random()*90;
+        particles.push(new Particle(sx, sy, { tx, ty, size: 7 + Math.random()*8, delay, type:'heart', color:'rgba(255,200,210,0.96)'}));
+      });
+    }
+    setTimeout(()=> flashCenterText(name), 900);
+  }
+
+  // explosion: burst hearts that converge to text shape (similar to sampleNameToHearts but with burst)
+  function explodeToName(name){
+    if(!name || !name.trim()) name = 'Shir';
+    sampleNameToHearts(name); // sampling already uses falling particles -> similar effect
+    // add extra burst effect: scatter temporary sparkles
+    for(let i=0;i<80;i++){
+      const canvasW = canvas.width / (window.devicePixelRatio || 1);
+      const canvasH = canvas.height / (window.devicePixelRatio || 1);
+      const sx = canvasW/2 + (Math.random()-0.5)*360;
+      const sy = canvasH/2 + (Math.random()-0.5)*240;
+      const tx = canvasW/2 + (Math.random()-0.5)*160;
+      const ty = canvasH/2 + (Math.random()-0.5)*90;
+      particles.push(new Particle(sx, sy, { tx, ty, size:6 + Math.random()*10, delay: Math.random()*200, type:'heart', color:`rgba(255,${170+Math.floor(Math.random()*60)},${170+Math.floor(Math.random()*40)},0.96)`}));
+    }
+    setTimeout(()=> flashCenterText(name), 700);
+  }
+
+  // spawn floating decorative hearts in DOM-like layer (subtle)
+  function spawnFloatingBackgroundHearts(n=20){
+    // create lightweight canvas vignette hearts are already on main canvas as particles; keep DOM layer minimal
+    // nothing to do here for now (kept for extensibility)
+  }
+
+  // show name in center briefly
+  function flashCenterText(text){
+    overlayCenter.innerHTML = '';
+    overlayCenter.style.pointerEvents = 'none';
+    const el = document.createElement('div');
+    el.style.fontFamily = "'Playfair Display', serif";
+    el.style.fontWeight = '700';
+    el.style.fontSize = '24px';
+    el.style.color = '#fff';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(4px)';
+    el.style.transition = 'opacity .26s ease, transform .36s cubic-bezier(.2,.9,.2,1)';
+    el.textContent = text;
+    overlayCenter.appendChild(el);
+    requestAnimationFrame(()=> {
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    });
+    setTimeout(()=> {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(-8px)';
+      setTimeout(()=> overlayCenter.innerHTML = '', 360);
+    }, 900);
+  }
+
+  // Flashy quick parametric heart formation (letters along heart)
+  function formParamHeartLetters(name){
+    const canvasW = canvas.width / (window.devicePixelRatio || 1);
+    const canvasH = canvas.height / (window.devicePixelRatio || 1);
+    const pts = parametricHeart(280, Math.min(canvasW, canvasH)/36, canvasW/2, canvasH/2 + 6);
+    particles = [];
+    spawnFloatingBackgroundHearts(22);
+    const letters = name.replace(/\s+/g,'').split('');
+    if(letters.length===0) letters.push('S');
+    const repeats = Math.ceil(pts.length / letters.length);
+    const spaced = [];
+    for(let i=0;i<repeats;i++) spaced.push(...letters);
+    const step = Math.floor(pts.length / spaced.length) || 1;
+    let idx = 0;
+    for(let i=0;i<pts.length;i+=step){
+      const ch = spaced[idx % spaced.length];
+      const p = pts[i];
+      const delay = (i/pts.length)*200 + Math.random()*120;
+      const size = 12 + Math.floor(Math.random()*8);
+      particles.push(new Particle(p.x + (Math.random()-0.5)*6, p.y + (Math.random()-0.5)*6, { tx: p.x, ty: p.y, size, delay, type:'char', char: ch, color:'rgba(255,245,250,0.98)'}));
+      idx++;
+    }
+    setTimeout(()=> flashCenterText(name), 700);
+  }
+
+  // parametric heart points (classic curve)
+  function parametricHeart(count=240, scale=8, cx=0, cy=0){
+    const pts = [];
+    for(let i=0;i<count;i++){
+      const t = Math.PI*2 * (i / count);
+      const x = 16 * Math.pow(Math.sin(t),3);
+      const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+      pts.push({ x: cx + x*scale, y: cy - y*scale });
+    }
+    return pts;
+  }
+
+  // UI bindings
+  btnFormHeart.addEventListener('click', ()=> {
+    const nm = (nameInput.value || 'Shir').trim();
+    // prefer sampled hearts for best letter clarity
+    sampleNameToHearts(nm);
+  });
+  btnLindaaa.addEventListener('click', ()=> {
+    const nm = (nameInput.value || 'Shir').trim();
+    generateFloatingName(nm);
+  });
+  btnWrite.addEventListener('click', ()=> {
+    const nm = (nameInput.value || 'Shir').trim();
+    writeNameWithHearts(nm);
+  });
+  btnExplode.addEventListener('click', ()=> {
+    const nm = (nameInput.value || 'Shir').trim();
+    explodeToName(nm);
+  });
+
+  // auto-generate every 10s (gentle)
+  let autoInterval = setInterval(()=> {
+    const nm = (nameInput.value || 'Shir').trim();
+    sampleNameToHearts(nm);
+  }, 10000);
+
+  // clicking canvas quick form
+  canvas.addEventListener('click', ()=> {
+    const nm = (nameInput.value || 'Shir').trim();
+    formParamHeartLetters(nm);
+  });
+
+  // pointer slow movement -> gentle stars
+  let lastMove = {x:0,y:0,t:0,lastSpawn:0};
+  function spawnTinyStar(x,y){
+    // draw a tiny transient sparkle on top of canvas using canvas (temporary)
+    const tw = 6;
+    ctx.save();
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.beginPath();
+    ctx.arc(x,y,tw/4,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    // fade handled by not persisting (since we redraw background next frame)
+  }
+  window.addEventListener('pointermove', (e)=> {
+    const x = e.clientX - canvas.getBoundingClientRect().left;
+    const y = e.clientY - canvas.getBoundingClientRect().top;
+    const now = performance.now();
+    const dx = x - (lastMove.x || 0);
+    const dy = y - (lastMove.y || 0);
+    const dt = now - (lastMove.t || now);
+    const speed = Math.sqrt(dx*dx + dy*dy) / Math.max(1, dt);
+    if(speed < 0.12 && (now - lastMove.lastSpawn) > 180){
+      spawnTinyStar(x, y);
+      lastMove.lastSpawn = now;
+    }
+    lastMove.x = x; lastMove.y = y; lastMove.t = now;
+  });
+
+  /* -------------------------
+     Poem modal handling
+  -------------------------*/
+  const poemTexts = {
+    1: { title:'Pequeña constelación', body:`Shir,\ncuando dijiste tu nombre por primera vez,\nalgo en el cielo se puso de pie.\nNo sé si fue un cometa,\no la timidez de una estrella que te reconoció,\npero desde entonces,\ncada noche tiene una luz que me recuerda tu risa.\nNo te exagero:\nsiempre hay un punto brillante que te imita.`},
+    2: { title:'La forma exacta del aire', body:`Hay días en que el mundo pesa,\npero tú… tú eres como el aire que pasa a escondidas\ny acomoda mis pensamientos,\ncomo si supiera exactamente dónde dejarlos.\nNo sé cómo lo haces, Shir,\npero contigo el cansancio tiene sombra,\ny la sombra tiene descanso.`},
+    3: { title:'Entre tus silencios', body:`Nunca pensé que el silencio pudiera oler a jazmín.\nHasta que te escuché callar.\nTu silencio no es ausencia,\nes promesa.\nEs ese lugar donde mis dudas se sientan,\ndonde mis ganas despiertan\ny mi corazón aprende a pronunciarte sin miedo.`},
+    4: { title:'Ojalá te quedes', body:`No te pido que te quedes con grandes gestos,\nni con frases que brillen mucho.\nOjalá te quedes\ncomo se queda la brisa en las mañanas:\nsin anunciarse,\nsin ruido,\npero dejando las flores un poquito más vivas.`},
+    5: { title:'Lugar favorito', body:`Mi lugar favorito nunca fue un sitio.\nSiempre fue una sensación.\nUna que solo llega cuando estás tú cerca.\nComo si el mundo hiciera un pequeño espacio\ny me dijera:\n“Mira, ahí donde está Shir,\nahí todo vale la pena.”`},
+    6: { title:'Bendita casualidad', body:`Hay cosas que no se planean:\nlos temblores del corazón,\nlas sonrisas que se escapan,\nel modo en que tu nombre se quedó a vivir en mí.\nSi alguien me preguntara\nqué aprendí en este tiempo,\ndiría:\nque a veces, la vida no avisa\ncuando te entrega a una persona que cambia todo.`},
+    7: { title:'Lo que no digo', body:`Lo que no digo,\nse queda en mis manos buscándote.\nLo que no digo,\nse acomoda en mis pulmones\npara exhalar tu nombre cuando nadie escucha.\nQué raro es…\ncómo uno puede guardar tanto\ny aun así sentir que tu sola presencia\nlo desarma todo con belleza.`},
+    8: { title:'Te pienso a la distancia justa', body:`No corro hacia ti,\npero tampoco me alejo.\nTe pienso en esa distancia suave\ndonde no duelen las ganas\ny tampoco asusta el futuro.\nTe pienso así,\ncomo quien cuida un faro,\nsin pedir que ilumine más de lo que puede,\npero agradeciendo cada luz que da.`},
+    9: { title:'Cuando el día termina', body:`Cuando el día termina\ny el ruido se descose,\nsiempre hay un pensamiento que regresa:\ntu manera de mirar como si el mundo tuviera solución.\nShir, no sabes cuánto bien hace\npensar en alguien que no complica,\nque no hiere,\nque simplemente existe\ny, con existir, ya mejora todo.`},
+    10: { title:'El milagro mínimo', body:`A veces creo que lo nuestro\n(no lo que somos, sino lo que podemos ser)\nes un milagro mínimo.\nUno pequeño,\nuno que apenas se nota,\npero que está ahí:\nen cómo te nombro sin darme cuenta,\nen cómo sonrío cuando tú sonríes,\nen cómo el mundo parece más amable\ndesde que te conozco.`}
+  };
+
+  // open modal
+  function openPoem(id){
+    const data = poemTexts[id];
+    if(!data) return;
+    modalContent.innerHTML = `<h3 style="margin:0 0 8px 0;font-family:'Playfair Display',serif">${escapeHtml(data.title)}</h3><div class="poem-box"><p>${escapeHtml(data.body)}</p></div>`;
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden','false');
+  }
+
+  // hook poem cards
+  document.querySelectorAll('.poemCard').forEach(el => {
+    el.addEventListener('click', ()=> {
+      openPoem(Number(el.getAttribute('data-poem')));
+    });
+  });
+
+  // hook small cards
+  document.querySelectorAll('.card[data-card]').forEach(el=>{
+    el.addEventListener('click', ()=> {
+      const id = el.getAttribute('data-card');
+      let title='', body='';
+      if(id==='1'){ title='Algo que me encanta de ti'; body=`Hay maneras en que tu silencio es música. Me encanta que sin proponértelo, ordenas las piezas del día. Hay un eco de ternura en tus gestos que me parece de lo más bonito.`; }
+      else if(id==='2'){ title='Algo que admiro'; body=`Admiro la calma con la que te mueves. No es pereza ni distancia; es una paz que cuida. Eso me hace pensar que hay algo muy valioso en lo que eres.`; }
+      else { title='Algo que quiero que sepas'; body=`Quiero que sepas que hay días que brillan por un gesto tuyo, una palabra, una manera. No es obligación; es la verdad sencilla de algo que me hace bien.`; }
+      modalContent.innerHTML = `<h3 style="margin:0 0 8px 0;font-family:'Playfair Display',serif">${escapeHtml(title)}</h3><div class="poem-box"><p>${escapeHtml(body)}</p></div>`;
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden','false');
+    });
+  });
+
+  closeModal.addEventListener('click', ()=> { modal.style.display='none'; modal.setAttribute('aria-hidden','true'); });
+  modal.addEventListener('click', e => { if(e.target === modal) { modal.style.display='none'; modal.setAttribute('aria-hidden','true'); }});
+  window.addEventListener('keydown', e => { if(e.key === 'Escape' && modal.style.display === 'flex'){ modal.style.display='none'; modal.setAttribute('aria-hidden','true'); }});
+
+  function escapeHtml(s){
+    return (s+'').replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; });
+  }
+
+  // initial gentle generation
+  setTimeout(()=> {
+    sampleNameToHearts('Shir');
+  }, 700);
+
+})();
+</script>
+</body>
+</html>
